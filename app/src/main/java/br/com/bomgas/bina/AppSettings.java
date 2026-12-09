@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import android.provider.Settings;
 import java.util.UUID;
 
-/** All receiver/service/activity instances share the same persisted selection. */
+/** All receiver/service/activity instances share the same persisted settings; the server is fixed. */
 public final class AppSettings {
     private static final Object LOCK = new Object();
     private final SharedPreferences prefs;
@@ -16,21 +16,8 @@ public final class AppSettings {
         prefs = this.context.getSharedPreferences("DeviceSettings", Context.MODE_PRIVATE);
     }
 
-    public EnvironmentConfig active() {
-        synchronized (LOCK) {
-            return prefs.getBoolean("local", false)
-                    ? EnvironmentConfig.local(localAddress(), localPort()) : EnvironmentConfig.production();
-        }
-    }
-    public String localAddress() { return prefs.getString("localAddress", "10.0.2.2"); }
-    public String localPort() { return prefs.getString("localPort", "8080"); }
-    public void select(EnvironmentConfig config) {
-        synchronized (LOCK) {
-            SharedPreferences.Editor editor = prefs.edit().putBoolean("local", config.local);
-            if (config.local) editor.putString("localAddress", config.address).putString("localPort", String.valueOf(config.port));
-            editor.apply();
-        }
-    }
+    /** Fixed by the flavor: server choices stored by older versions are deliberately never read. */
+    public EnvironmentConfig active() { return EnvironmentConfig.active(); }
     public String sourceId() {
         synchronized (LOCK) {
             String id = prefs.getString("sourceId", null);

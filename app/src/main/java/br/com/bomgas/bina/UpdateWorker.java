@@ -49,7 +49,7 @@ public final class UpdateWorker extends Worker {
         return offer(context, state, key, code, name, apk, hash, null);
     }
     private Result offer(Context context, SharedPreferences state, String key, long code, String name, File apk, String hash, String error) throws IOException {
-        if (!key.equals(UpdatePolicy.endpoint(new AppSettings(context).active())) || !notificationsAllowed(context)) return Result.success();
+        if (!notificationsAllowed(context)) return Result.success();
         Intent intent = new Intent(context, UpdateInstallActivity.class).putExtra("key", key);
         PendingIntent action = PendingIntent.getActivity(context, NOTIFICATION, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (!state.edit().putString("key", key).putLong("code", code).putString("hash", hash)

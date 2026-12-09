@@ -47,9 +47,9 @@ public class DurableCallsRetryTest {
         DurableCalls calls = new DurableCalls(file());
         record(calls, "RINGING", 1000, 100, "boot", local);
         calls = new DurableCalls(file());
-        record(calls, "OFFHOOK", 2000, 200, "boot", EnvironmentConfig.production());
+        record(calls, "OFFHOOK", 2000, 200, "boot", EnvironmentConfig.active());
         calls = new DurableCalls(file());
-        record(calls, "IDLE", 14000, 12200, "boot", EnvironmentConfig.production());
+        record(calls, "IDLE", 14000, 12200, "boot", EnvironmentConfig.active());
         assertEquals(3, calls.pending().size());
         Set<String> eventIds = new HashSet<>();
         for (int i = 0; i < 3; i++) {

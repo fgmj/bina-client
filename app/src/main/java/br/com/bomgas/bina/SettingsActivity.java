@@ -35,10 +35,9 @@ public final class SettingsActivity extends AppCompatActivity {
     void storeDraft(Bundle draft) {
         currentDraft = draft;
         SharedPreferences.Editor editor = drafts().edit().clear().putBoolean("present", true);
-        for (String key : new String[]{"address", "port", "name", "base"}) {
+        for (String key : new String[]{"name", "base"}) {
             editor.putString(key, draft.getString(key));
         }
-        editor.putBoolean("local", draft.getBoolean("local"));
         if (draft.containsKey("revision")) editor.putLong("revision", draft.getLong("revision"));
         editor.apply();
     }
@@ -49,10 +48,9 @@ public final class SettingsActivity extends AppCompatActivity {
         SharedPreferences prefs = drafts();
         if (!prefs.getBoolean("present", false)) return null;
         Bundle draft = new Bundle();
-        for (String key : new String[]{"address", "port", "name", "base"}) {
+        for (String key : new String[]{"name", "base"}) {
             draft.putString(key, prefs.getString(key, ""));
         }
-        draft.putBoolean("local", prefs.getBoolean("local", false));
         if (prefs.contains("revision")) draft.putLong("revision", prefs.getLong("revision", 0));
         return draft;
     }

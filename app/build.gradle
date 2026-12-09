@@ -11,10 +11,27 @@ android {
         applicationId "br.com.bomgas.bina"
         minSdk 24
         targetSdk 33
-        versionCode 20
-        versionName "1.4.2"
+        versionCode 21
+        versionName "1.5.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Each flavor is one installable collector; PROD and DEV live side by side.
+    flavorDimensions 'environment'
+    productFlavors {
+        prod {
+            dimension 'environment'
+            buildConfigField 'String', 'SERVER_URL', '"https://bina.bomgas.com.br"'
+            buildConfigField 'String', 'UPDATE_CHANNEL', '"prod"'
+        }
+        dev {
+            dimension 'environment'
+            applicationIdSuffix '.dev'
+            versionNameSuffix '-dev'
+            buildConfigField 'String', 'SERVER_URL', '"https://bina-dsv.bomgas.com.br"'
+            buildConfigField 'String', 'UPDATE_CHANNEL', '"dev"'
+        }
     }
 
     buildTypes {

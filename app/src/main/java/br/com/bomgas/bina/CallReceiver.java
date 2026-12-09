@@ -191,10 +191,6 @@ public class CallReceiver extends BroadcastReceiver {
         }
     }
 
-    protected static String montaURL(String phoneNumber, String savedIP, String url) {
-        return url.replace("%SAVED_IP%", savedIP).replace("%PHONE_NUMBER%", phoneNumber);
-    }
-
     private static void saveLog(Context context, String message) {
         Intent intent = new Intent("br.com.bomgas.bina.NEW_LOG");
         intent.putExtra("message", message);

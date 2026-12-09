@@ -4,14 +4,14 @@ package br.com.bomgas.bina;
 public final class DeviceLabel {
     private DeviceLabel() {}
 
-    public static String describe(String name, boolean synced, boolean local) {
+    public static String describe(String name, boolean synced, String environment) {
         String device = name == null || name.isEmpty() ? "Aparelho sem nome"
                 : name + (synced ? "" : " (sincronizando)");
-        return device + " · " + (local ? "Servidor local" : "Produção");
+        return device + " · " + environment;
     }
 
     static String describe(AppSettings settings) {
         EnvironmentConfig active = settings.active();
-        return describe(settings.name(active), settings.nameSynced(active), active.local);
+        return describe(settings.name(active), settings.nameSynced(active), active.label());
     }
 }

@@ -22,7 +22,7 @@ public final class UpdateInstallActivity extends Activity {
         String key = getIntent().getStringExtra("key");
         if (key == null || !key.equals(state.getString("key", ""))
                 || !key.equals(UpdatePolicy.endpoint(new AppSettings(this).active()))) {
-            showError("A atualização pertence a outro ambiente. Aguarde uma nova consulta."); return;
+            showError("Esta atualização não pertence a este aplicativo. Aguarde uma nova consulta."); return;
         }
         String error = state.getString("error", null);
         if (error != null) { showError(error); return; }
@@ -45,7 +45,6 @@ public final class UpdateInstallActivity extends Activity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     try {
-                        if (!key.equals(UpdatePolicy.endpoint(new AppSettings(this).active()))) throw new IllegalStateException("Ambiente ativo alterado");
                         Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".updates", apk);
                         startActivity(new Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(uri, "application/vnd.android.package-archive")
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));

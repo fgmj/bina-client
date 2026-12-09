@@ -40,6 +40,6 @@ public final class UpdatePolicy {
         } catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
     public static String endpoint(EnvironmentConfig environment) {
-        return environment.baseUrl() + "/api/app/version?canal=" + (environment.local ? "dev" : "prod");
+        return environment.baseUrl() + "/api/app/version?canal=" + environment.channel();
     }
 }

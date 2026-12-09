@@ -49,6 +49,33 @@ public class ServerApiTest {
         }
     }
 
+    @Test public void queuedRecordsKeepTheirOriginalDestinationWhateverThisBuildTargets() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        java.util.List<String> received = new java.util.ArrayList<>();
+        server.createContext("/api/eventos", exchange -> {
+            received.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            exchange.sendResponseHeaders(200, -1);
+        });
+        server.start();
+        java.io.File directory = java.nio.file.Files.createTempDirectory("outbox-original").toFile();
+        java.io.File file = new java.io.File(directory, "calls");
+        try {
+            EnvironmentConfig original = EnvironmentConfig.local("127.0.0.1", String.valueOf(server.getAddress().getPort()));
+            new DurableCalls(file).record("RINGING", 1, "", "line", 1000, 100, "boot", original, "device", "{}");
+            DurableCalls reopened = new DurableCalls(file);
+            DurableCalls.Pending queued = reopened.pending().get(0);
+            assertEquals(original.eventsUrl(), queued.url);
+            assertNotEquals(EnvironmentConfig.active().eventsUrl(), queued.url);
+            reopened.deliver(1000, new ServerApi()::sendQueuedEvent);
+            assertEquals(java.util.Collections.singletonList(queued.json), received);
+            assertTrue(new DurableCalls(file).pending().isEmpty());
+        } finally {
+            server.stop(0);
+            java.nio.file.Files.deleteIfExists(file.toPath());
+            java.nio.file.Files.deleteIfExists(directory.toPath());
+        }
+    }
+
     // Small HTTP/1.1 stub using only APIs present on Android's test compile classpath.
     private static final class HttpServer {
         private final java.net.ServerSocket listener = new java.net.ServerSocket();

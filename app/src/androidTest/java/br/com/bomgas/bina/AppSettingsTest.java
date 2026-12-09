@@ -13,16 +13,13 @@ public class AppSettingsTest {
     @Before public void reset() { context.getSharedPreferences("DeviceSettings", 0).edit().clear().commit(); }
     @After public void cleanup() { reset(); }
 
-    @Test public void selectionAndStableIdentitySurviveNewInstances() {
+    @Test public void serverPreferencesFromOlderVersionsNeverOverrideTheBuild() {
+        context.getSharedPreferences("DeviceSettings", 0).edit().putBoolean("local", true)
+                .putString("localAddress", "192.168.1.10").putString("localPort", "8081")
+                .putString("sourceId", "stable-id").commit();
         AppSettings settings = new AppSettings(context);
-        assertEquals(EnvironmentConfig.production().eventsUrl(), settings.active().eventsUrl());
-        String id = settings.sourceId();
-        settings.select(EnvironmentConfig.local("192.168.1.10", "8081"));
-        AppSettings reopened = new AppSettings(context);
-        assertEquals("http://192.168.1.10:8081/api/eventos", reopened.active().eventsUrl());
-        assertEquals(id, reopened.sourceId());
-        reopened.select(EnvironmentConfig.production());
-        assertEquals("192.168.1.10", new AppSettings(context).localAddress());
+        assertEquals(EnvironmentConfig.active().eventsUrl(), settings.active().eventsUrl());
+        assertEquals("stable-id", settings.sourceId());
     }
 
     @Test public void namesRevisionsAndConnectionResultsBelongToOneServer() {
@@ -36,7 +33,7 @@ public class AppSettingsTest {
         assertEquals("Nome do servidor", reopened.name(local));
         assertEquals(Long.valueOf(3), reopened.revision(local));
         assertTrue(reopened.nameSynced(local));
-        assertEquals("", reopened.name(EnvironmentConfig.production()));
+        assertEquals("", reopened.name(EnvironmentConfig.active()));
         assertNull(reopened.revision(other));
         assertEquals("Conexão ainda não testada", reopened.connection(other));
     }

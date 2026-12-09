@@ -44,7 +44,6 @@ final class UpdateClient {
     static File download(Context context, EnvironmentConfig environment, JsonObject metadata,
             BooleanSupplier stopped) throws Exception {
         File partial = new File(context.getFilesDir(), "updates/download.part");
-        String key = UpdatePolicy.endpoint(environment);
         long code = code(metadata);
         try {
             String hash = metadata.get("sha256").getAsString();
@@ -52,7 +51,7 @@ final class UpdateClient {
             HttpUrl origin = HttpUrl.get(environment.baseUrl());
             HttpUrl url = origin.resolve(metadata.get("url").getAsString());
             if (url == null || !url.scheme().equals(origin.scheme()) || !url.host().equals(origin.host()) || url.port() != origin.port()
-                    || !url.username().isEmpty() || !url.password().isEmpty()) throw new IOException("URL de APK fora do servidor ativo");
+                    || !url.username().isEmpty() || !url.password().isEmpty()) throw new IOException("URL de APK fora do servidor deste aplicativo");
             if (!partial.getParentFile().isDirectory() && !partial.getParentFile().mkdirs()) throw new IOException("Storage indisponível");
             try (Response download = http.newCall(new Request.Builder().url(url).build()).execute()) {
                 if (!download.isSuccessful() || download.body() == null) throw new IOException("APK HTTP " + download.code());
@@ -67,7 +66,6 @@ final class UpdateClient {
                 }
             }
             UpdateApk.validate(context, partial, code, hash);
-            if (!key.equals(UpdatePolicy.endpoint(new AppSettings(context).active()))) throw new IOException("Ambiente ativo alterado");
             File apk = new File(partial.getParentFile(), "update.apk");
             if (apk.exists() && !apk.delete()) throw new IOException("Não foi possível substituir APK");
             if (!partial.renameTo(apk)) throw new IOException("Não foi possível concluir APK");

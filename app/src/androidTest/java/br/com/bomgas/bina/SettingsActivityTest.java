@@ -2,7 +2,7 @@ package br.com.bomgas.bina;
 
 import android.content.Context;
 import android.widget.EditText;
-import android.widget.RadioGroup;
+import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -17,31 +17,23 @@ import static org.junit.Assert.*;
 public class SettingsActivityTest {
     private final Context context = ApplicationProvider.getApplicationContext();
 
-    @Before public void prepare() {
-        clearDraft();
-        new AppSettings(context).select(EnvironmentConfig.production());
-    }
+    @Before public void prepare() { clearDraft(); }
 
     @After public void clearDraft() {
         context.getSharedPreferences("settings-draft", Context.MODE_PRIVATE).edit().clear().commit();
     }
 
     private void edit(SettingsActivity activity) {
-        ((RadioGroup) activity.findViewById(R.id.environmentChoice)).check(R.id.chooseLocal);
-        ((EditText) activity.findViewById(R.id.localAddress)).setText("192.168.1.42");
-        ((EditText) activity.findViewById(R.id.localPort)).setText("9090");
         ((EditText) activity.findViewById(R.id.deviceName)).setText("Recepção em edição");
     }
 
     private void assertDraft(SettingsActivity activity) {
-        assertEquals(R.id.chooseLocal, ((RadioGroup) activity.findViewById(R.id.environmentChoice)).getCheckedRadioButtonId());
-        assertEquals("192.168.1.42", ((EditText) activity.findViewById(R.id.localAddress)).getText().toString());
-        assertEquals("9090", ((EditText) activity.findViewById(R.id.localPort)).getText().toString());
         assertEquals("Recepção em edição", ((EditText) activity.findViewById(R.id.deviceName)).getText().toString());
-        assertFalse(new AppSettings(activity).active().local);
+        assertEquals(EnvironmentConfig.active().baseUrl(),
+                ((TextView) activity.findViewById(R.id.serverUrl)).getText().toString());
     }
 
-    @Test public void rotationKeepsDraftWithoutActivatingEnvironment() {
+    @Test public void rotationKeepsDraft() {
         try (ActivityScenario<SettingsActivity> scenario = ActivityScenario.launch(SettingsActivity.class)) {
             scenario.onActivity(this::edit);
             scenario.recreate();

@@ -39,71 +39,25 @@
             android:text="@string/settings_section_server"
             android:textAppearance="@style/TextAppearance.Bina.Section" />
 
-        <RadioGroup
-            android:id="@+id/environmentChoice"
+        <!-- Read-only: server and update channel are fixed by the installed application. -->
+        <TextView
+            android:id="@+id/environmentName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp">
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/TextAppearance.Bina.Body" />
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/chooseProduction"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/settings_production"
-                android:textAppearance="@style/TextAppearance.Bina.Body" />
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/chooseLocal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/settings_local"
-                android:textAppearance="@style/TextAppearance.Bina.Body" />
-        </RadioGroup>
-
-        <LinearLayout
-            android:id="@+id/localFields"
+        <TextView
+            android:id="@+id/serverUrl"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:textAppearance="@style/TextAppearance.Bina.Body" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="2"
-                android:hint="@string/settings_local_address"
-                app:helperText="@string/settings_local_address_help">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/localAddress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textUri"
-                    android:minHeight="48dp"
-                    android:singleLine="true" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:hint="@string/settings_local_port">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/localPort"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:maxLength="5"
-                    android:minHeight="48dp"
-                    android:singleLine="true" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
+        <TextView
+            android:id="@+id/appVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Bina.Caption" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/testSettings"
@@ -119,7 +73,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:accessibilityLiveRegion="polite"
-            android:text="Testar não altera o ambiente ativo. Salvar ativa o ambiente e cadastra o nome."
+            android:text="@string/settings_server_help"
             android:textAppearance="@style/TextAppearance.Bina.Caption" />
 
         <com.google.android.material.divider.MaterialDivider
@@ -210,7 +164,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:accessibilityLiveRegion="polite"
-            android:text="Consulta o ambiente ativo salvo. Salve antes de verificar outro ambiente."
+            android:text="@string/settings_updates_help"
             android:textAppearance="@style/TextAppearance.Bina.Caption" />
 
         <com.google.android.material.button.MaterialButton

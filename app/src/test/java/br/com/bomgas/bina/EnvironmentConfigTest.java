@@ -15,11 +15,11 @@ public class EnvironmentConfigTest {
         assertEquals("https://dev.example:443/api/eventos", EnvironmentConfig.local("https://dev.example", "443").eventsUrl());
         assertEquals("http://[::1]:8080/api/eventos", EnvironmentConfig.local("[::1]", "8080").eventsUrl());
     }
-    @Test public void switchingEnvironmentLeavesTheCapturedDestinationUnchanged() {
-        EnvironmentConfig production = EnvironmentConfig.production();
-        EnvironmentConfig local = EnvironmentConfig.local("192.168.1.10", "8080");
-        assertEquals("https://bina.fernandojunior.com.br/api/eventos", production.eventsUrl());
-        assertEquals("http://192.168.1.10:8080/api/eventos", local.eventsUrl());
-        assertEquals("https://bina.fernandojunior.com.br/api/eventos", production.eventsUrl());
+    @Test public void trailingSlashInTheBuildUrlNeverProducesADoubleSlash() {
+        for (String url : new String[]{"https://example.test", "https://example.test/", "https://example.test//"}) {
+            EnvironmentConfig built = EnvironmentConfig.fixed(url, "prod");
+            assertEquals("https://example.test", built.baseUrl());
+            assertEquals("https://example.test/api/eventos", built.eventsUrl());
+        }
     }
 }

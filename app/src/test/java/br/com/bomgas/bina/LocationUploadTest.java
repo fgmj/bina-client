@@ -58,7 +58,7 @@ public class LocationUploadTest {
     }
 
     @Test public void endpointIsDerivedFromTheActiveEnvironment() {
-        assertEquals(EnvironmentConfig.PRODUCTION_URL + "/api/localizacoes",
-                LocationUpload.url(EnvironmentConfig.production()));
+        EnvironmentConfig active = EnvironmentConfig.active();
+        assertEquals(active.baseUrl() + "/api/localizacoes", LocationUpload.url(active));
     }
 }

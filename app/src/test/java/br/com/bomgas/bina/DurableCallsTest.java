@@ -23,7 +23,7 @@ public class DurableCallsTest {
         restored.deliver(1000, (url, json) -> { assertEquals(original, json); });
         assertTrue(new DurableCalls(file).pending().isEmpty());
         restored.record("RINGING", 1, "11999990000", "line", 2000, 200, "boot",
-                EnvironmentConfig.production(), "device", "{}");
+                EnvironmentConfig.active(), "device", "{}");
         assertTrue(restored.pending().isEmpty());
     }
 }

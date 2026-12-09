@@ -38,9 +38,8 @@ public class UpdatePolicyTest {
         assertFalse(UpdatePolicy.shouldOffer(12, 13, 14));
         assertTrue(UpdatePolicy.shouldOffer(12, 15, 14));
     }
-    @Test public void selectsChannelFromActiveEnvironment() {
-        assertEquals(EnvironmentConfig.PRODUCTION_URL + "/api/app/version?canal=prod",
-                UpdatePolicy.endpoint(EnvironmentConfig.production()));
+    // The approved per-flavor URLs and channels are asserted in testProd/testDev.
+    @Test public void keepsTheDestinationInTheEndpoint() {
         assertEquals("https://bina-dsv.bomgas.com.br:443/api/app/version?canal=dev",
                 UpdatePolicy.endpoint(EnvironmentConfig.local("https://bina-dsv.bomgas.com.br", "443")));
         assertEquals("http://localhost:8080/api/app/version?canal=dev",
