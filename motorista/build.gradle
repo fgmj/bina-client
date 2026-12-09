@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+def googleWebClientId = providers.gradleProperty('motoristaGoogleWebClientId')
+        .orElse(providers.environmentVariable('MOTORISTA_GOOGLE_WEB_CLIENT_ID')).getOrElse('')
+if (!(googleWebClientId ==~ /[A-Za-z0-9._-]*/)) {
+    throw new GradleException('Web Client ID contém caracteres inválidos')
+}
+
+android {
+    namespace 'br.com.bomgas.bina.motorista'
+    compileSdk 35
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'br.com.bomgas.bina.motorista.dev'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0-dev'
+        buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', '"' + googleWebClientId + '"'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.credentials:credentials:1.6.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.1'
+    implementation 'com.google.code.gson:gson:2.13.1'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
