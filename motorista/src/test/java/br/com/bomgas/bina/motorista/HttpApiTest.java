@@ -10,6 +10,77 @@ import java.util.concurrent.*;
 import static org.junit.Assert.*;
 
 public class HttpApiTest {
+    @Test public void rateLimitedHtmlKeepsCooldownOverTransportAndFlow() throws Exception {
+        assertRateLimitedCooldown("<html>Too many requests</html>");
+    }
+    @Test public void rateLimitedEmptyBodyKeepsCooldownOverTransportAndFlow() throws Exception {
+        assertRateLimitedCooldown("");
+    }
+    @Test public void rateLimitedInvalidJsonKeepsCooldownOverTransportAndFlow() throws Exception {
+        for (String body : new String[] {"null", "{invalid"}) assertRateLimitedCooldown(body);
+    }
+    @Test public void rateLimitedRotationDiscardsBearerAndKeepsReloginCooldown() throws Exception {
+        try (Fixture server = new Fixture(429, "Retry-After: 120\r\n", "<html>Too many requests</html>");
+             HttpApi api = server.api()) {
+            AccessFlowTest.MemoryStore store = new AccessFlowTest.MemoryStore();
+            store.session = new AccessFlow.Session(OPAQUE, "Ana", Long.MAX_VALUE - 1, Long.MAX_VALUE);
+            AccessFlow flow = new AccessFlow(api, store, System::currentTimeMillis);
+            long before = System.currentTimeMillis();
+            AccessFlow.View result = flow.rotate();
+            assertEquals(AccessFlow.State.LOGIN, result.state);
+            assertNull(store.session);
+            assertTrue(result.retryAt >= before + 120000);
+            assertTrue(result.retryAt <= System.currentTimeMillis() + 120000);
+            assertEquals(AccessFlow.State.RATE_LIMITED, flow.login(true, nonce -> {
+                fail("Google must not run during cooldown"); return "unused.synthetic.token";
+            }).state);
+            assertEquals(AccessFlow.State.RATE_LIMITED, flow.rotate().state);
+            assertEquals(result.retryAt, flow.refresh().retryAt);
+            assertTrue(server.received().startsWith("POST /api/motorista/v1/auth/rotate "));
+            server.socket.setSoTimeout(150);
+            assertThrows(SocketTimeoutException.class, server.socket::accept);
+        }
+    }
+    @Test public void untrustedErrorBodiesNeverDisableOrAuthorizeAccess() throws Exception {
+        for (int status : new int[] {404, 500, 503}) {
+            for (String body : new String[] {"", "<html>ACCESS_DISABLED remote detail</html>", "null", "{invalid"}) {
+                try (Fixture server = new Fixture(status, "", body); HttpApi api = server.api()) {
+                    AccessFlowTest.MemoryStore store = new AccessFlowTest.MemoryStore();
+                    store.session = new AccessFlow.Session(OPAQUE, "Ana", Long.MAX_VALUE - 1, Long.MAX_VALUE);
+                    AccessFlow flow = new AccessFlow(api, store, System::currentTimeMillis);
+                    AccessFlow.View result = flow.refresh();
+                    assertEquals(AccessFlow.State.NETWORK, result.state);
+                    assertEquals("Falha de rede. Tente novamente quando houver conexão", result.message);
+                }
+            }
+        }
+    }
+    @Test public void invalidSuccessBodiesStillFailValidation() throws Exception {
+        for (String body : new String[] {"", "<html>Success</html>", "null", "{invalid", "{}"}) {
+            try (Fixture server = new Fixture(200, "Retry-After: 120\r\n", body); HttpApi api = server.api()) {
+                assertThrows(IOException.class, () -> api.me(OPAQUE));
+            }
+        }
+    }
+    private void assertRateLimitedCooldown(String body) throws Exception {
+        try (Fixture server = new Fixture(429, "Retry-After: 120\r\n", body); HttpApi api = server.api()) {
+            AccessFlowTest.MemoryStore store = new AccessFlowTest.MemoryStore();
+            store.session = new AccessFlow.Session(OPAQUE, "Ana", Long.MAX_VALUE - 1, Long.MAX_VALUE);
+            AccessFlow flow = new AccessFlow(api, store, System::currentTimeMillis);
+            long before = System.currentTimeMillis();
+            AccessFlow.View result = flow.refresh();
+            assertEquals(AccessFlow.State.RATE_LIMITED, result.state);
+            assertTrue(result.retryAt >= before + 120000);
+            assertTrue(result.retryAt <= System.currentTimeMillis() + 120000);
+            assertEquals(AccessFlow.State.RATE_LIMITED, flow.login(true, nonce -> {
+                fail("Google must not run during cooldown"); return "unused.synthetic.token";
+            }).state);
+            assertEquals(result.retryAt, flow.refresh().retryAt);
+            server.received();
+            server.socket.setSoTimeout(150);
+            assertThrows(SocketTimeoutException.class, server.socket::accept);
+        }
+    }
     @Test public void lostRotationResponseDoesNotRetryConsumedBearerOverTransport() throws Exception {
         try (Fixture server = new Fixture(0, "", ""); HttpApi api = server.api()) {
             AccessFlowTest.MemoryStore store = new AccessFlowTest.MemoryStore();

@@ -4,6 +4,22 @@ Data: 09/12/2026. Worktree exclusivo `.wt-motorista-android`, branch `feat/motor
 
 ## Resultado executado
 
+### Correção delimitada de 429 sobre o HEAD 734d2ab5cf92e4f3a8dce5a9dbf6846ceebe0956
+
+Executada em 09/12/2026, na mesma branch/worktree. Prova textual preservada em [motorista-429-red-green.txt](motorista-429-red-green.txt): dois testes novos em HttpApiTest, com transporte ServerSocket e AccessFlow reais, falharam antes da correção (HTML e vazio com `Retry-After: 120`: esperado RATE_LIMITED, recebido NETWORK). A mesma seleção passou após tratar 429 antes do parsing. O status e o prazo agora independem do corpo; nenhuma validação de sucesso 2xx foi relaxada. AccessFlow não precisou de alteração.
+
+Comando final real, com SDK existente e TEMP/TMP em `C:/Users/ferna/AppData/Local/hermes/cache/scratch`:
+
+```powershell
+.\gradlew.bat :motorista:testDebugUnitTest :app:testDebugUnitTest :motorista:assembleDebug :app:assembleDebug --rerun-tasks --console=plain
+```
+
+Exit 0, **BUILD SUCCESSFUL in 41s**, 76 tarefas executadas, incluindo compilação javac dos dois módulos. Log local: `motorista/build/429-gates-gradle.log`. XMLs finais contados separadamente na tabela abaixo. Passaram os novos casos 429 HTML/vazio/null/JSON inválido, rotação 429 sem bearer e com cooldown no relogin, 404/5xx com corpo não confiável sem autorização/desativação inferida ou resposta remota exibida, e 200 inválido ainda rejeitado. Regressões existentes 401 HTML, redirects 301/302/303/307/308 e resposta perdida na rotação passaram. Não há retry automático nem segunda conexão durante o cooldown.
+
+Somente fontes/testes de `:motorista` e documentação de validação foram alterados. Google continua vazio/desabilitado (BuildConfig gerado conferido). Lint não foi repetido: dependências/analisador não mudaram; o diagnóstico Kotlin 2.4 versus 2.1 da rodada anterior e os gates de homologação abaixo continuam aplicáveis. Não houve GitHub, push, deploy, SSH, leitura de segredos ou uso de dados reais. Hermes reexecutará e revisará independentemente esta correção.
+
+### Histórico anterior à correção de 429
+
 Gradle wrapper real existente, AGP 8.9.3, sem alteração de wrapper/plugin global/coletor e sem supressão, baseline nova ou relaxamento de lint.
 
 1. RED: `:motorista:testDebugUnitTest --tests '*HttpApiTest.unauthorizedWithoutJsonStillRevokesLocalAccess'` terminou com exit 1: esperado EXPIRED, recebido NETWORK. O corpo HTML de um 401 impedia descarte do bearer.
@@ -20,10 +36,10 @@ Lidos `motorista/build/test-results/testDebugUnitTest/TEST-*.xml` e, separadamen
 
 | Módulo | Suítes | Testes | Falhas | Erros | Skips |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `:motorista` | 4 | **26** | 0 | 0 | 0 |
+| `:motorista` | 4 | **32** | 0 | 0 | 0 |
 | `:app` | 15 | **82** | 0 | 0 | 0 |
 
-Detalhe Motorista: AccessFlowTest 12; CredentialAttemptTest 3; EncryptedStoreTest 2; HttpApiTest 9. A contagem anterior de 92 misturava módulos e não representa testes exclusivos do Motorista. A rodada final tem 108 testes somando módulos, sem atribuí-los todos ao novo módulo.
+Detalhe Motorista após a correção de 429: AccessFlowTest 12; CredentialAttemptTest 3; EncryptedStoreTest 2; HttpApiTest 15. A contagem anterior de 92 misturava módulos e não representa testes exclusivos do Motorista. A rodada final tem 114 testes somando módulos, sem atribuí-los todos ao novo módulo.
 
 Cobertura exercitada: UUID/segredo independentes, login sem configuração bloqueado, nonce recebido e token Google integral na fronteira, pendência e troca de instalação, duplicidade bloqueada, cancelamento/fechamento antes do POST, expiração/revogação, logout offline sem alegar revogação remota, rotação sem extensão absoluta/reuso de bearer, descarte antes da rotação, perda de resposta de rotate com conexão real fechada e ausência de segunda conexão, shapes HTTP, corpos `{}` e bearer, restrição de host/endpoint, redirects 301/302/303/307/308 sem encaminhar credencial, 404/429/Retry-After, AES/GCM após reabertura/saída, chave diferente e adulteração rejeitadas.
 
@@ -53,7 +69,7 @@ APKs debug locais, sem publicação e sem binários adicionados ao Git. Raiz dos
 
 | APK | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `motorista/build/outputs/apk/debug/motorista-debug.apk` | 4700474 | `8D1E45E77AA286DD96AFFAE81A9E47395540D29E4002A8C26787F304D775E716` |
+| `motorista/build/outputs/apk/debug/motorista-debug.apk` | 4678091 | `C91D17C3193410B3B93B26B64887A5388279C8AFBA9141B2EBD3236CCA15AA1A` |
 | `app/build/outputs/apk/debug/app-debug.apk` | 7531591 | `E09D79AACD9EBC07930C9E86D538BB2556D2DFE28E53A3A3C30653A81A99F80C` |
 
 Certificado debug Motorista, SHA-1 público do signingReport: `07:DF:D9:87:33:DD:57:D4:53:52:D3:DF:DF:45:D7:F1:FA:BA:B9:7A`. Pacote `br.com.bomgas.bina.motorista.dev`, versão `0.1.0-dev` (1). BuildConfig gerado continua com Web Client ID vazio. Não foi lido debug keystore ou material de assinatura real.

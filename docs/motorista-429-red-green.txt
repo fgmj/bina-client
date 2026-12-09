@@ -1,0 +1,32 @@
+Prova TDD local — bina-client#12 — 09/12/2026
+Base: 734d2ab5cf92e4f3a8dce5a9dbf6846ceebe0956
+Branch: feat/motorista-acesso-android
+Somente fixtures sintéticas HTTP 127.0.0.1, HttpApi real e AccessFlow real.
+
+RED, antes de modificar HttpApi.java:
+.\gradlew.bat :motorista:testDebugUnitTest --tests '*HttpApiTest.rateLimitedHtmlKeepsCooldownOverTransportAndFlow' --tests '*HttpApiTest.rateLimitedEmptyBodyKeepsCooldownOverTransportAndFlow' --console=plain
+Exit 1, BUILD FAILED in 13s; 2 tests completed, 2 failed.
+XML motorista/build/test-results/testDebugUnitTest/TEST-br.com.bomgas.bina.motorista.HttpApiTest.xml:
+rateLimitedHtmlKeepsCooldownOverTransportAndFlow:
+java.lang.AssertionError: expected:<RATE_LIMITED> but was:<NETWORK>
+rateLimitedEmptyBodyKeepsCooldownOverTransportAndFlow:
+java.lang.AssertionError: expected:<RATE_LIMITED> but was:<NETWORK>
+Ambos falharam na asserção de estado (HttpApiTest.java:26 na rodada RED).
+
+Causa conferida na fonte: request() lia Retry-After, mas só 401 escapava
+antes de obter/interpretar o corpo. Corpo vazio/HTML gerava IOException,
+classificada como NETWORK em AccessFlow.failure(), perdendo o cooldown.
+
+GREEN, após adicionar somente o tratamento antecipado de status 429:
+Mesmo comando e mesmos dois testes: exit 0, BUILD SUCCESSFUL in 6s.
+21 actionable tasks: 4 executed, 17 up-to-date.
+Asserções: RATE_LIMITED, Retry-After de 120 segundos preservado, login/
+refresh bloqueados durante cooldown e nenhuma segunda conexão ao servidor.
+
+Logs integrais locais (não versionados): motorista/build/429-red-gradle.log,
+motorista/build/429-green-gradle.log e motorista/build/429-gates-gradle.log.
+O primeiro lançamento no sandbox falhou antes dos testes por acesso negado
+ao lock do cache Gradle; o RED acima veio da execução real com acesso ao
+cache/SDK existentes. Não confundir falha de infraestrutura com prova RED.
+TEMP/TMP: C:/Users/ferna/AppData/Local/hermes/cache/scratch.
+Resultado final, contagens XML e limitações: motorista-acesso-validacao.md.

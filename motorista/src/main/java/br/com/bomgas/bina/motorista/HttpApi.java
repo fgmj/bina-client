@@ -66,6 +66,8 @@ public final class HttpApi implements AccessFlow.Api, AutoCloseable {
             long retryAt = retryDeadline(connection.getHeaderField("Retry-After"));
             // Revocation does not depend on a proxy/server returning a valid JSON error body.
             if (status == 401) throw new AccessFlow.ApiFailure(401, "AUTH_INVALID", retryAt);
+            // Rate limiting and its deadline remain authoritative even without a JSON body.
+            if (status == 429) throw new AccessFlow.ApiFailure(429, "RATE_LIMITED", retryAt);
             if (status == 204) return new Response(status, new JsonObject(), retryAt);
             InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
             if (stream == null) throw new IOException("Resposta inválida");
