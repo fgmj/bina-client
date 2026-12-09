@@ -14,9 +14,27 @@ Validação local em 2026-12-09, base `d16e461`, branch `release/coletor-flavors
 | Provider | `br.com.bomgas.bina.updates` | `br.com.bomgas.bina.dev.updates` |
 | Artefato | `app/build/outputs/apk/prod/release/app-prod-release-unsigned.apk` | `app/build/outputs/apk/dev/debug/app-dev-debug.apk` |
 
-**O APK PROD está sem assinatura e não é publicável.** A assinatura com a nova chave estável é
-feita externamente. Não há fallback para a assinatura debug. O APK DEV usa a assinatura debug local:
-para atualizar um DEV instalado, os APKs seguintes precisam da mesma chave debug.
+**O build Gradle PROD é intencionalmente sem assinatura; não publique esse arquivo.**
+O artefato final é assinado externamente com chave PROD estável fora do Git.
+O DEV usa a chave debug local existente, preservada em diretório de assinatura com
+ACL restrita fora do Git: `C:/Users/ferna/AppData/Local/hermes/signing/bina-coletor/bina-coletor-dev-debug.keystore`.
+Ao compilar em outro host ou após reinstalar a ferramenta, restaure esse keystore
+como `~/.android/debug.keystore` ANTES do build; nunca deixe o Gradle criar outra
+chave para o canal DEV. Certificado DEV SHA-256 esperado:
+`a25dc5ac744845d0c7996a87c6f302b4556dae848e9a2d08cecb3a7db02da979`.
+Certificado PROD SHA-256 esperado:
+`27f3f680ea6df850082284b4dc9fbb179a318de1b31de7913811c72b06256ff8`.
+
+## Verificação independente dos artefatos finais
+
+- Execução Gradle independente com `--rerun-tasks`: 145 tarefas executadas, BUILD SUCCESSFUL.
+- JVM: PROD release 92/92, DEV debug 92/92 e Motorista 32/32; zero falhas/erros/skips.
+- Lint PROD release e DEV debug: zero erros; 46 avisos em cada variante (não comparados à base).
+- AAPT2 nos dois APKs: pacote, versionCode 21, versionName, debug flag, provider e cleartext=false conferidos.
+- DEX de cada APK contém apenas seu destino fixo; não contém a URL do outro ambiente.
+- Assinaturas verificadas por apksigner; PROD release não-debug, v2/v3; DEV debug com chave preservada.
+- Emulador isolado falhou nas duas inicializações (exit 139); nenhum aparelho conectado. Coexistência,
+  telas/screenshots e testes instrumentados continuam pendentes; não são tratados como homologados.
 
 ## Decisões
 
